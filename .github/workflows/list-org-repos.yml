@@ -29,7 +29,7 @@ jobs:
           GH_TOKEN: ${{ secrets.ORG_READ_TOKEN }}
           ORG: ${{ inputs.org }}
         run: |
-          bash scripts/list-org-repos.sh "$ORG" repos.txt
+          bash ../scripts/list-org-repos.sh "$ORG" repos.txt
 
       - name: Upload the file as an artifact
         uses: actions/upload-artifact@v4
