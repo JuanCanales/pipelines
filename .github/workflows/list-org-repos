@@ -1,0 +1,39 @@
+# This pipeline list the repos in one org, and put the list into a file
+name: List organization repositories
+
+on:
+  workflow_dispatch:
+    inputs:
+      org:
+        description: GitHub organization name
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  list-repos:
+    # Ephemeral Linux virtual machine managed by GitHub.
+    # To use your own machine instead: runs-on: [self-hosted, linux]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out the repository containing the script
+        uses: actions/checkout@v4
+
+      - name: Run the listing script
+        env:
+          # Token with read access to the organization's repositories (see notes)
+          GH_TOKEN: ${{ secrets.ORG_READ_TOKEN }}
+          ORG: ${{ inputs.org }}
+        run: |
+          bash scripts/list-org-repos.sh "$ORG" repos.txt
+
+      - name: Upload the file as an artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: repos-${{ inputs.org }}
+          path: repos.txt
+          retention-days: 14
